@@ -6,6 +6,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- `AGENTS.md` em português (e `CLAUDE.md`, que o importa): o que os assistentes de código — Claude Code, Copilot, Cursor, Codex — precisam de saber sobre o projeto (API do `luany/pt`, diretivas em português, comandos `criar:*`), para não escreverem código do Laravel. Atualize-o com `luany ia:contexto` (luany/cli 1.16); as suas notas fora dos marcadores luany são mantidas.
+
 ## [1.0.1] — 2026-11-24
 
 ### Fixed
