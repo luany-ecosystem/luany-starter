@@ -18,7 +18,7 @@ class SessaoControlador extends Controller
 
     public function entrar(Request $requisicao): Response
     {
-        $dados = validar($requisicao->body(), [
+        $dados = validar($this->comEmailNormalizado($requisicao), [
             'email'    => 'obrigatorio|email|max:150',
             'password' => 'obrigatorio|texto',
         ], '/entrar');

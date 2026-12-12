@@ -20,7 +20,7 @@ class RegistoControlador extends Controller
 
     public function registar(Request $requisicao): Response
     {
-        $dados = validar($requisicao->body(), [
+        $dados = validar($this->comEmailNormalizado($requisicao), [
             'nome'     => 'obrigatorio|texto|max:120',
             'email'    => 'obrigatorio|email|max:150|unico:utilizadores,email',
             'password' => 'obrigatorio|texto|min:8|max:255|confirmado',
