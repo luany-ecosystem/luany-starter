@@ -6,6 +6,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Login failed when the email had capitals or spaces**: registration stores the email in lower case, but login compared it as typed, so `Ana@exemplo.ao` (phones capitalise the first letter) could not sign in. Registering `ANA@exemplo.ao` when `ana@exemplo.ao` existed passed the `unico` rule and ended in a 500 (UNIQUE index). The email is now trimmed and lower-cased before validation in registration, login and password reset (`Controller::comEmailNormalizado()`).
+
 ## [1.1.0] — 2026-12-04
 
 ### Added

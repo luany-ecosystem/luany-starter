@@ -73,6 +73,22 @@ class ContaTest extends TestCase
         $this->assertStringContainsString('O valor de email já está registado.', $this->get('/registo')->getBody());
     }
 
+    public function test_email_case_and_spaces_do_not_matter(): void
+    {
+        $this->register();
+        $this->post('/sair');
+
+        $this->post('/entrar', ['email' => '  Ana@Exemplo.AO ', 'password' => 'segredo123']);
+        $this->assertTrue(auth()->check(), 'login with the email in capitals');
+        $this->post('/sair');
+
+        $response = $this->post('/registo', [
+            'nome' => 'Outra', 'email' => 'ANA@EXEMPLO.AO', 'password' => 'segredo123', 'password_confirmation' => 'segredo123',
+        ]);
+        $this->assertNotSame(500, $response->getStatusCode(), 'a duplicate in capitals must not hit the UNIQUE index');
+        $this->assertStringContainsString('O valor de email já está registado.', $this->get('/registo')->getBody());
+    }
+
     public function test_login_and_logout(): void
     {
         $this->register();

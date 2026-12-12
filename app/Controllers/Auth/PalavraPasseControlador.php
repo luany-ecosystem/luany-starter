@@ -19,7 +19,7 @@ class PalavraPasseControlador extends Controller
 
     public function enviar(Request $requisicao): Response
     {
-        $dados = validar($requisicao->body(), ['email' => 'obrigatorio|email|max:150'], '/recuperar-palavra-passe');
+        $dados = validar($this->comEmailNormalizado($requisicao), ['email' => 'obrigatorio|email|max:150'], '/recuperar-palavra-passe');
         $email = strtolower($dados['email']);
 
         $estado = app('auth.passwords')->sendResetLink(['email' => $email], $requisicao->ip(),
@@ -49,7 +49,7 @@ class PalavraPasseControlador extends Controller
 
     public function redefinir(Request $requisicao): Response
     {
-        $dados = validar($requisicao->body(), [
+        $dados = validar($this->comEmailNormalizado($requisicao), [
             'token'    => 'obrigatorio|texto',
             'email'    => 'obrigatorio|email',
             'password' => 'obrigatorio|texto|min:8|max:255|confirmado',
