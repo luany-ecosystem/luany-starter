@@ -1,5 +1,9 @@
 # Luany Starter
 
+[![Packagist](https://img.shields.io/packagist/v/luany/starter)](https://packagist.org/packages/luany/starter) [![CI](https://github.com/luany-ecosystem/luany-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/luany-ecosystem/luany-starter/actions/workflows/ci.yml) [![PHP](https://img.shields.io/packagist/dependency-v/luany/starter/php)](https://packagist.org/packages/luany/starter) [![License](https://img.shields.io/packagist/l/luany/starter)](LICENSE)
+
+**Documentação:** [docs.luany.dev](https://docs.luany.dev/pt) (português · English)
+
 Ponto de partida para aplicações [Luany](https://docs.luany.dev) **em português**, com contas prontas a usar:
 
 - registo, entrada e saída;
