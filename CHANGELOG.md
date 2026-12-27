@@ -6,6 +6,22 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Worker mode** (luany/framework 1.16):
+  - Under FrankenPHP worker mode, `public/index.php` hands over to `Worker::run($app)`. The app boots once and serves every request from memory, then `Kernel::reset()` cleans up after each request (logged-in user, session, locale).
+  - Anywhere else, the front controller runs as before.
+  - Try it with `luany serve --worker` (luany/cli 1.18).
+- `tests/Feature/WorkerModeTest.php`: the account flows go through `StateLeakDetector`.
+  - Two members alternate: login, dashboard, logout.
+  - A guest arrives right after them.
+  - The test fails if a guest sees a member's dashboard or anything else leaks between visitors.
+- `.gitignore` covers the caches written by `luany optimize` (`storage/cache/`).
+
+### Changed
+- `luany/framework` is now `^1.16`.
+
 ## [1.1.1] — 2026-12-12
 
 ### Fixed
