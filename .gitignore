@@ -14,6 +14,9 @@ composer.lock
 /storage/logs/*
 /storage/sessions/
 /storage/cache/routes.php
+/storage/cache/env.php
+/storage/cache/config.php
+/storage/cache/preload.php
 !/storage/cache/views/.gitkeep
 !/storage/logs/.gitkeep
 
