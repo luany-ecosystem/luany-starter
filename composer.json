@@ -24,7 +24,7 @@
     "require": {
         "php": ">=8.2",
         "luany/database": "^1.9",
-        "luany/framework": "^1.14",
+        "luany/framework": "^1.16",
         "luany/lte": "^1.4",
         "luany/pt": "^1.0.2"
     },
