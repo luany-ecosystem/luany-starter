@@ -184,4 +184,14 @@ class ContaTest extends TestCase
 
         $this->assertSame(429, $this->post('/entrar', ['email' => 'x@exemplo.ao', 'password' => 'errada'])->getStatusCode());
     }
+
+    /** Só as páginas com formulários abrem sessão: quem só lê (e os crawlers) não recebe ficheiro nem cookie. */
+    public function test_so_as_paginas_com_formulario_criam_token_csrf(): void
+    {
+        $this->get('/');
+        $this->assertNull($this->session->get('_csrf_token'));
+
+        $this->get('/entrar');
+        $this->assertNotNull($this->session->get('_csrf_token'));
+    }
 }

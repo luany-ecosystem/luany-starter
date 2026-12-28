@@ -30,7 +30,7 @@ Esta é uma aplicação PHP **Luany** (não é Laravel nem Symfony). O Luany tem
   - Modelos estendem `Luany\Pt\Modelo`: `protected string $tabela = 'produtos';`, `protected array $preenchiveis = [...]`; `Produto::encontrar($id)`, `Produto::criar([...])`, `->guardar()`, `Produto::consulta()->onde('preco', '<', 10)->obter()`.
   - Migrações: `Esquema::para($pdo)->criar('produtos', function (Tabela $t) { $t->id(); $t->texto('nome'); $t->marcasTempo(); });`
 - Vistas: LTE com diretivas em português — `@se`/`@senao`/`@fimse`, `@paracada`/`@fimparacada`, `@estende`, `@secao`/`@fimsecao`, `@incluir`. Não as misture com diretivas inglesas no mesmo ficheiro.
-- Formulários: todo o formulário POST/PUT/PATCH/DELETE precisa de `@csrf` (campo `_token`; AJAX: cabeçalho `X-CSRF-TOKEN`).
+- Formulários: todo o formulário POST/PUT/PATCH/DELETE precisa de `@csrf` (campo `_token`; AJAX: cabeçalho `X-CSRF-TOKEN`, com o token num `<meta>` posto na stack `head` dessa página, nunca no layout: `csrf_token()` abre uma sessão).
 - Regras de validação podem ser escritas em português: `obrigatorio|texto|max:150`.
 
 ## Comandos
