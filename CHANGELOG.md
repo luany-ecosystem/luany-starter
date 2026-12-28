@@ -6,6 +6,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **Requires luany/framework 1.18** (security fixes in the page cache, sessions and validation) and luany/database 1.13. Read their changelogs before updating an existing project.
+- Changing or resetting a password now ends the sessions opened with the old one.
+
 ## [1.3.0] — 2026-12-28
 
 ### Changed
@@ -13,7 +19,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   - Forms are unchanged.
   - If your JavaScript sends `X-CSRF-TOKEN`, add the tag to the pages that need it: `@push('head') <meta name="csrf-token" content="{{ csrf_token() }}"> @endpush`.
   - Existing projects keep their layout; delete the line there too if nothing reads it.
-  - Measured with the page cache (luany/framework 1.17) on a listing page in worker mode: 1 585 → 4 006 requests per second.
+  - *Corrected on 2026-12-28: the figure first published here (1 585 → 4 006 requests per second) came from a benchmark whose query had no index. See the current figures in [luany-benchmarks](https://github.com/luany-ecosystem/luany-benchmarks#page-cache).*
 
 ## [1.2.0] — 2026-12-27
 
