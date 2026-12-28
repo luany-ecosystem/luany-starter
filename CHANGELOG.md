@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [1.4.0] — 2026-12-28
 
 ### Changed
 - **Requires luany/framework 1.18** (security fixes in the page cache, sessions and validation) and luany/database 1.13. Read their changelogs before updating an existing project.
