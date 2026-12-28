@@ -6,6 +6,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Changed
+- **The layout no longer contains `<meta name="csrf-token">`.** `csrf_token()` opens a session, so every visitor of every page, crawlers included, got a session file and a cookie, although nothing shipped here reads the tag. Now only pages with a form (`@csrf`) open one.
+  - Forms are unchanged.
+  - If your JavaScript sends `X-CSRF-TOKEN`, add the tag to the pages that need it: `@push('head') <meta name="csrf-token" content="{{ csrf_token() }}"> @endpush`.
+  - Existing projects keep their layout; delete the line there too if nothing reads it.
+  - Measured with the page cache (luany/framework 1.17) on a listing page in worker mode: 1 585 → 4 006 requests per second.
+
 ## [1.2.0] — 2026-12-27
 
 ### Added

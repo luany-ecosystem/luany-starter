@@ -12,7 +12,9 @@ use Luany\Framework\Http\Middleware\CsrfMiddleware as BaseCsrfMiddleware;
  * Every POST / PUT / PATCH / DELETE request must carry the session token in
  * one of:
  *   - the "_token" form field      → @csrf  or  {!! csrf_field() !!}
- *   - the "X-CSRF-TOKEN" header    → AJAX, read from <meta name="csrf-token">
+ *   - the "X-CSRF-TOKEN" header    → AJAX; put the token in the pages that need it:
+ *       @push('head') <meta name="csrf-token" content="{{ csrf_token() }}"> @endpush
+ *     Not in the layout: it would open a session for every visitor of every page.
  *
  * The token lives in the session ("_csrf_token") and stays the same for the
  * whole session, so multiple tabs and concurrent requests keep working.
