@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [1.3.0] — 2026-12-28
 
 ### Changed
 - **The layout no longer contains `<meta name="csrf-token">`.** `csrf_token()` opens a session, so every visitor of every page, crawlers included, got a session file and a cookie, although nothing shipped here reads the tag. Now only pages with a form (`@csrf`) open one.
