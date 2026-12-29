@@ -13,6 +13,9 @@ composer.lock
 /storage/cache/views/*
 /storage/logs/*
 /storage/sessions/
+/storage/app/
+/storage/cache/pages/
+/storage/cache/data/
 /storage/cache/routes.php
 /storage/cache/env.php
 /storage/cache/config.php

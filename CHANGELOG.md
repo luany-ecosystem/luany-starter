@@ -6,6 +6,19 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- `.env.example`: `QUEUE_DRIVER` and `STORAGE_DISK`, with the settings of S3.
+- `AGENTS.md` explains authorization, file storage, the queue, the scheduler and the cache.
+
+### Changed
+- **Requires luany/framework 1.22** and luany/database 1.16: data cache, file storage, authorization, API tokens, queue and scheduler. Nothing needs to be configured to go on as before.
+- `.gitignore`: the page and data caches and `storage/app/`, where uploaded files go. In an existing project, add the lines `/storage/cache/pages/`, `/storage/cache/data/` and `/storage/app/`.
+
+### Fixed
+- Three files of the page cache were in the repository since 1.4.0. In an existing project: `git rm -r --cached storage/cache/pages`.
+
 ## [1.4.0] — 2026-12-28
 
 ### Changed

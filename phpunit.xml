@@ -16,6 +16,8 @@
         <env name="DB_NAME" value=":memory:"/>
         <env name="APP_KEY" value="base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_DRIVER" value="sync"/>
+        <env name="STORAGE_DISK" value="local"/>
         <env name="MAIL_FROM_ADDRESS" value="ola@exemplo.ao"/>
     </php>
 </phpunit>
