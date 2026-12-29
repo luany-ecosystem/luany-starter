@@ -5,7 +5,7 @@ Esta é uma aplicação PHP **Luany** (não é Laravel nem Symfony). O Luany tem
 
 ## Projeto
 
-- Pacotes: `luany/database` ^1.9, `luany/framework` ^1.14, `luany/lte` ^1.4, `luany/pt` ^1.0.2
+- Pacotes: `luany/database` ^1.16, `luany/framework` ^1.22, `luany/lte` ^1.5, `luany/pt` ^1.0.2
 - Base de dados: `sqlite` (DB_CONNECTION)
 - Língua do código e das vistas: **português** (`LUANY_SYNTAX=pt`) — PHP com o `luany/pt`
 
@@ -32,6 +32,10 @@ Esta é uma aplicação PHP **Luany** (não é Laravel nem Symfony). O Luany tem
 - Vistas: LTE com diretivas em português — `@se`/`@senao`/`@fimse`, `@paracada`/`@fimparacada`, `@estende`, `@secao`/`@fimsecao`, `@incluir`. Não as misture com diretivas inglesas no mesmo ficheiro.
 - Formulários: todo o formulário POST/PUT/PATCH/DELETE precisa de `@csrf` (campo `_token`; AJAX: cabeçalho `X-CSRF-TOKEN`, com o token num `<meta>` posto na stack `head` dessa página, nunca no layout: `csrf_token()` abre uma sessão).
 - Regras de validação podem ser escritas em português: `obrigatorio|texto|max:150`.
+- Quem pode fazer o quê: `authorize('update', $post)` (403) e `can('update', $post)` perguntam a `App\Policies\PostPolicy::update($user, $post)`. Verifique no controlador, não só na vista.
+- Uploads: `$path = storage('public')->putUpload('avatars', $data['avatar'])` depois de validar; `storage('public')->url($path)`. `storage()` é privado: envie com `storage()->download($path)`. Nunca use `move_uploaded_file()` nem o nome dado pelo visitante.
+- Trabalho demorado: uma classe em `app/Jobs/` que estende `Luany\Framework\Queue\Job`, e `dispatch(new SendInvoice($invoice))`. Pode correr duas vezes. Tarefas a horas certas ficam em `bootstrap/schedule.php`.
+- Cache: `cache()->remember('chave', 600, fn () => …)`. Clientes de API: `apiTokens()` e o middleware `AuthenticateToken`.
 
 ## Comandos
 
