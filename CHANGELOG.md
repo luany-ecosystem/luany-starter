@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [1.5.0] — 2026-12-29
 
 ### Added
 - `.env.example`: `QUEUE_DRIVER` and `STORAGE_DISK`, with the settings of S3.
