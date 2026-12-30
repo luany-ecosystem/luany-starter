@@ -5,7 +5,7 @@ Esta é uma aplicação PHP **Luany** (não é Laravel nem Symfony). O Luany tem
 
 ## Projeto
 
-- Pacotes: `luany/database` ^1.16, `luany/framework` ^1.22, `luany/lte` ^1.5, `luany/pt` ^1.0.2
+- Pacotes: `luany/database` ^1.16, `luany/framework` ^1.22, `luany/lte` ^1.5, `luany/pt` ^1.4
 - Base de dados: `sqlite` (DB_CONNECTION)
 - Língua do código e das vistas: **português** (`LUANY_SYNTAX=pt`) — PHP com o `luany/pt`
 
@@ -32,10 +32,10 @@ Esta é uma aplicação PHP **Luany** (não é Laravel nem Symfony). O Luany tem
 - Vistas: LTE com diretivas em português — `@se`/`@senao`/`@fimse`, `@paracada`/`@fimparacada`, `@estende`, `@secao`/`@fimsecao`, `@incluir`. Não as misture com diretivas inglesas no mesmo ficheiro.
 - Formulários: todo o formulário POST/PUT/PATCH/DELETE precisa de `@csrf` (campo `_token`; AJAX: cabeçalho `X-CSRF-TOKEN`, com o token num `<meta>` posto na stack `head` dessa página, nunca no layout: `csrf_token()` abre uma sessão).
 - Regras de validação podem ser escritas em português: `obrigatorio|texto|max:150`.
-- Quem pode fazer o quê: `authorize('update', $post)` (403) e `can('update', $post)` perguntam a `App\Policies\PostPolicy::update($user, $post)`. Verifique no controlador, não só na vista.
-- Uploads: `$path = storage('public')->putUpload('avatars', $data['avatar'])` depois de validar; `storage('public')->url($path)`. `storage()` é privado: envie com `storage()->download($path)`. Nunca use `move_uploaded_file()` nem o nome dado pelo visitante.
-- Trabalho demorado: uma classe em `app/Jobs/` que estende `Luany\Framework\Queue\Job`, e `dispatch(new SendInvoice($invoice))`. Pode correr duas vezes. Tarefas a horas certas ficam em `bootstrap/schedule.php`.
-- Cache: `cache()->remember('chave', 600, fn () => …)`. Clientes de API: `apiTokens()` e o middleware `AuthenticateToken`.
+- Quem pode fazer o quê: `autorizar('atualizar', $produto)` (403) e `pode('atualizar', $produto)` perguntam a `App\Policies\ProdutoPolicy::atualizar($utilizador, $produto)`. Verifique no controlador, não só na vista.
+- Uploads: `$caminho = armazenamento('public')->guardarEnviado('avatares', $dados['avatar'])` depois de validar; `armazenamento('public')->url($caminho)`. `armazenamento()` é privado: envie com `armazenamento()->descarregar($caminho)`. Nunca use `move_uploaded_file()` nem o nome dado pelo visitante.
+- Trabalho demorado: uma classe em `app/Jobs/` que estende `Luany\Pt\Tarefa`, com `executar()`, e `despachar(new EnviarFatura($fatura))`. Pode correr duas vezes. Tarefas a horas certas ficam em `bootstrap/schedule.php`: `agenda()->tarefa(new EnviarRelatorio())->diariamente('08:00');`.
+- Email: `correio($email)->assunto('…')->enviar('emails.fatura', [...])`. Quem iniciou sessão: `autenticacao()->utilizador()`. Cache: `lembrar('chave', 600, fn () => …)`. Clientes de API: `chavesApi()` e o middleware `AuthenticateToken`.
 
 ## Comandos
 
