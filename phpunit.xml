@@ -18,6 +18,6 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_DRIVER" value="sync"/>
         <env name="STORAGE_DISK" value="local"/>
-        <env name="MAIL_FROM_ADDRESS" value="ola@exemplo.ao"/>
+        <env name="MAIL_FROM_ADDRESS" value="hello@example.com"/>
     </php>
 </phpunit>

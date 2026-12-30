@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@exibir('title', config('app.name'))</title>
+    <title>@yield('title', config('app.name'))</title>
     <link rel="icon" href="{{ url('favicon.ico') }}" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url('favicon-32x32.png') }}">
     <link rel="apple-touch-icon" href="{{ url('apple-touch-icon.png') }}">
@@ -15,9 +15,9 @@
     @stack('head')
 </head>
 <body>
-    @incluir('components.flash')
+    @include('components.flash')
 
-    @exibir('content')
+    @yield('content')
 
     <script src="{{ asset('js/app.js') }}" defer></script>
     @scripts

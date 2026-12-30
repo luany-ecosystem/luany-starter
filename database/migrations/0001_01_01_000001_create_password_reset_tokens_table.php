@@ -2,11 +2,8 @@
 
 use Luany\Database\Migration\Migration;
 use Luany\Framework\Auth\DatabaseTokenRepository;
-use Luany\Pt\Esquema;
 
-/**
- * Tokens de recuperação de palavra-passe (só o SHA-256 de cada token).
- */
+/** Password reset tokens. Only the SHA-256 of each one is stored. */
 return new class extends Migration
 {
     public function up(\PDO $pdo): void
@@ -16,6 +13,6 @@ return new class extends Migration
 
     public function down(\PDO $pdo): void
     {
-        Esquema::para($pdo)->apagarSeExistir('password_reset_tokens');
+        $this->schema($pdo)->dropIfExists('password_reset_tokens');
     }
 };

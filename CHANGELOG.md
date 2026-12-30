@@ -6,6 +6,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.0.0] — Unreleased
+
+### Changed
+- **The starter is in English**: code, addresses (`/login`, `/register`, `/dashboard`…), pages and emails. The accounts work as in 1.x. The project in Portuguese stays on 1.x.
+- It is the skeleton of 2.0 plus the accounts, with the same `bootstrap/app.php`, home page and error pages.
+- The texts are in the views, not in `lang/`.
+- The tests use `Luany\Framework\Testing\TestCase`.
+- Requires luany/framework 2.0 and luany/database 2.0.
+
+### Removed
+- `luany/pt`, the texts in `lang/`, and the Kernel, Handler and middleware that the framework replaces.
+
 ## [1.6.1] — 2026-12-30
 
 ### Changed

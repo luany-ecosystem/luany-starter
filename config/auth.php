@@ -1,15 +1,15 @@
 <?php
 
-// Autenticação — auth(), app('auth.passwords'), app('auth.verification').
+// Accounts: auth(), app('auth.passwords'), app('auth.verification').
 return [
-    'model'         => App\Models\Utilizador::class,
-    'login'         => '/entrar',                // para onde vão os visitantes
-    'home'          => '/painel',                // para onde vai quem já tem sessão
-    'verify_path'   => '/email/verificar',       // link de verificação enviado por email
-    'verify_notice' => '/email/verificar-aviso', // para onde vai quem ainda não verificou o email
+    'model'         => App\Models\User::class,
+    'login'         => '/login',                // where visitors are sent
+    'home'          => '/dashboard',            // where logged-in users are sent
+    'verify_path'   => '/email/verify',         // the link in the verification email
+    'verify_notice' => '/email/verify-notice',  // where users with an unconfirmed email are sent
 
-    // Limite dos formulários de conta (LimitarTentativas), por IP e por rota.
-    // Suba-o se muitos utilizadores saem pelo mesmo IP (escritórios, universidades).
+    // Limit of the account forms (App\Middleware\ThrottleForms), by IP address and route.
+    // Raise it if many users share one address (offices, universities).
     'throttle' => [
         'max'     => (int) env('AUTH_THROTTLE_MAX', 5),
         'seconds' => (int) env('AUTH_THROTTLE_SECONDS', 60),

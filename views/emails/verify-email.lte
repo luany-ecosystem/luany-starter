@@ -1,0 +1,4 @@
+<p>Hello {{ $name }},</p>
+<p>Confirm your email to activate your account at {{ config('app.name') }}:</p>
+<p><a href="{{ $url }}">Confirm the email</a></p>
+<p>The link is valid for one hour. If you did not create this account, ignore this message.</p>

@@ -1,50 +1,50 @@
 <?php
 
-use App\Controllers\Auth\PalavraPasseControlador;
-use App\Controllers\Auth\RegistoControlador;
-use App\Controllers\Auth\SessaoControlador;
-use App\Controllers\Auth\VerificacaoEmailControlador;
-use App\Controllers\InicioControlador;
-use App\Controllers\PainelControlador;
-use App\Http\Middleware\LimitarTentativas;
+use App\Controllers\Auth\EmailVerificationController;
+use App\Controllers\Auth\PasswordController;
+use App\Controllers\Auth\RegisterController;
+use App\Controllers\Auth\SessionController;
+use App\Controllers\DashboardController;
+use App\Controllers\HomeController;
+use App\Middleware\ThrottleForms;
+use Luany\Core\Routing\Route;
 use Luany\Framework\Http\Middleware\Authenticate;
 use Luany\Framework\Http\Middleware\EnsureEmailIsVerified;
 use Luany\Framework\Http\Middleware\RedirectIfAuthenticated;
 use Luany\Framework\Http\Middleware\ValidateSignature;
-use Luany\Pt\Rota;
 
-Rota::get('/', [InicioControlador::class, 'index'])->nome('inicio');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// ── Visitantes ────────────────────────────────────────────────────────────────
-Rota::middleware(RedirectIfAuthenticated::class)->grupo(function () {
-    Rota::get('/entrar', [SessaoControlador::class, 'mostrar'])->nome('entrar');
-    Rota::post('/entrar', [SessaoControlador::class, 'entrar'])->middleware(LimitarTentativas::class);
+// ── Visitors ──────────────────────────────────────────────────────────────────
+Route::middleware(RedirectIfAuthenticated::class)->group(function () {
+    Route::get('/login', [SessionController::class, 'show'])->name('login');
+    Route::post('/login', [SessionController::class, 'login'])->middleware(ThrottleForms::class);
 
-    Rota::get('/registo', [RegistoControlador::class, 'mostrar'])->nome('registo');
-    Rota::post('/registo', [RegistoControlador::class, 'registar'])->middleware(LimitarTentativas::class);
+    Route::get('/register', [RegisterController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register'])->middleware(ThrottleForms::class);
 
-    Rota::get('/recuperar-palavra-passe', [PalavraPasseControlador::class, 'pedir'])->nome('palavra-passe.pedir');
-    Rota::post('/recuperar-palavra-passe', [PalavraPasseControlador::class, 'enviar'])->middleware(LimitarTentativas::class);
+    Route::get('/forgot-password', [PasswordController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordController::class, 'send'])->middleware(ThrottleForms::class);
 
-    Rota::get('/redefinir-palavra-passe', [PalavraPasseControlador::class, 'mostrarRedefinir'])->nome('palavra-passe.redefinir');
-    Rota::post('/redefinir-palavra-passe', [PalavraPasseControlador::class, 'redefinir'])->middleware(LimitarTentativas::class);
+    Route::get('/reset-password', [PasswordController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordController::class, 'reset'])->middleware(ThrottleForms::class);
 });
 
-// ── Verificação do email (o link funciona com ou sem sessão) ──────────────────
-Rota::get('/email/verificar', [VerificacaoEmailControlador::class, 'verificar'])
-    ->nome('email.verificar')
+// ── The link in the email works with or without a session ─────────────────────
+Route::get('/email/verify', [EmailVerificationController::class, 'verify'])
+    ->name('email.verify')
     ->middleware(ValidateSignature::class);
 
-// ── Com sessão ────────────────────────────────────────────────────────────────
-Rota::middleware(Authenticate::class)->grupo(function () {
-    Rota::post('/sair', [SessaoControlador::class, 'sair'])->nome('sair');
+// ── Logged in ─────────────────────────────────────────────────────────────────
+Route::middleware(Authenticate::class)->group(function () {
+    Route::post('/logout', [SessionController::class, 'logout'])->name('logout');
 
-    Rota::get('/email/verificar-aviso', [VerificacaoEmailControlador::class, 'aviso'])->nome('email.aviso');
-    Rota::post('/email/reenviar', [VerificacaoEmailControlador::class, 'reenviar'])
-        ->nome('email.reenviar')
-        ->middleware(LimitarTentativas::class);
+    Route::get('/email/verify-notice', [EmailVerificationController::class, 'notice'])->name('email.notice');
+    Route::post('/email/resend', [EmailVerificationController::class, 'resend'])
+        ->name('email.resend')
+        ->middleware(ThrottleForms::class);
 
-    Rota::middleware(EnsureEmailIsVerified::class)->grupo(function () {
-        Rota::get('/painel', [PainelControlador::class, 'index'])->nome('painel');
+    Route::middleware(EnsureEmailIsVerified::class)->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     });
 });

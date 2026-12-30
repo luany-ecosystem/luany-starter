@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Corre depois de `composer create-project luany/starter`:
- * cria o .env com uma APP_KEY nova e o ficheiro da base SQLite.
+ * Runs after `composer create-project luany/starter`:
+ * creates .env with a fresh APP_KEY and the SQLite database file.
  */
 
 if (!file_exists('.env')) {
     if (!file_exists('.env.example')) {
-        fwrite(STDERR, "\n  \033[31m✗\033[0m  .env.example não encontrado. Não foi possível criar o .env.\n\n");
+        fwrite(STDERR, "\n  \033[31m✗\033[0m  .env.example not found. Cannot create .env.\n\n");
         exit(1);
     }
     copy('.env.example', '.env');
@@ -26,16 +26,15 @@ if ($usesSqlite && preg_match('/^DB_NAME=(.+)$/m', $env, $m) === 1) {
     }
 }
 
-echo "\n  \033[32m✓\033[0m  .env criado com uma APP_KEY nova\n";
+echo "\n  \033[32m✓\033[0m  .env created with a new APP_KEY\n";
 if ($usesSqlite) {
-    echo "  \033[32m✓\033[0m  Base SQLite pronta (mude DB_CONNECTION no .env para MySQL / PostgreSQL)\n";
+    echo "  \033[32m✓\033[0m  SQLite database ready (change DB_CONNECTION in .env for MySQL / PostgreSQL)\n";
 }
-
-// O `luany novo` mostra o seu próprio resumo.
+// `luany new` prints its own summary.
 if (getenv('LUANY_CLI')) {
     exit(0);
 }
 
-echo "\n  A seguir:\n";
-echo "    luany migrar      criar as tabelas\n";
-echo "    luany dev         arrancar o servidor com live reload  →  http://localhost:8000\n\n";
+echo "\n  Next:\n";
+echo "    luany migrate     create the tables\n";
+echo "    luany dev         start the server with live reload  →  http://localhost:8000\n\n";

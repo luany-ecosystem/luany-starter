@@ -1,6 +1,10 @@
-@estende('layouts.main')
+{{-- Every error without a view of its own (404.lte, 500.lte): $status and $message. --}}
+@extends('layouts.main')
 
-@secao('title', $titulo)
+@php($title = [403 => 'No access', 419 => 'This page has expired', 429 => 'Too many requests'][$status] ?? 'Error ' . $status)
+@php($text = $status === 419 ? 'Go back, refresh the page and send the form again.' : $message)
+
+@section('title', $title)
 
 @style
 .error-page {
@@ -16,12 +20,12 @@
 .error-page p { max-width: 42ch; color: var(--muted); margin-bottom: .5rem; }
 @endstyle
 
-@secao('content')
+@section('content')
 <main class="error-page">
     <img src="{{ asset('images/luany-mark-256.webp') }}" alt="" width="88" height="88">
-    <p class="code">{{ $codigo }}</p>
-    <h1>{{ $titulo }}</h1>
-    <p>{{ $texto }}</p>
-    <a class="btn btn-primary" href="{{ url('/') }}">{{ traduzir('erro.voltar') }}</a>
+    <p class="code">{{ $status }}</p>
+    <h1>{{ $title }}</h1>
+    <p>{{ $text }}</p>
+    <a class="btn btn-primary" href="{{ url('/') }}">Back to home</a>
 </main>
-@fimsecao
+@endsection
