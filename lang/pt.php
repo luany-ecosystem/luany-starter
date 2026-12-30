@@ -74,4 +74,19 @@ return [
     'email.redefinir.texto'     => 'Recebemos um pedido para redefinir a palavra-passe da sua conta em :app:',
     'email.redefinir.botao'     => 'Definir uma nova palavra-passe',
     'email.redefinir.rodape'    => 'O link é válido durante 60 minutos e só pode ser usado uma vez. Se não fez este pedido, ignore esta mensagem: a palavra-passe atual continua a valer.',
+
+    // Páginas de erro
+    'erro.voltar'               => 'Voltar ao início',
+    'erro.403.titulo'           => 'Sem acesso',
+    'erro.403.texto'            => 'Não tem permissão para ver esta página, ou o link já não é válido.',
+    'erro.404.titulo'           => 'Página não encontrada',
+    'erro.404.texto'            => 'A página que procura não existe ou mudou de endereço.',
+    'erro.419.titulo'           => 'Esta página expirou',
+    'erro.419.texto'            => 'Volte atrás, atualize a página e envie o formulário outra vez.',
+    'erro.429.titulo'           => 'Demasiados pedidos',
+    'erro.429.texto'            => 'Aguarde um pouco e tente novamente.',
+    'erro.500.titulo'           => 'Algo correu mal',
+    'erro.500.texto'            => 'O erro ficou registado. Tente novamente dentro de momentos.',
+    'erro.outro.titulo'         => 'Não foi possível concluir o pedido',
+    'erro.outro.texto'          => 'Volte atrás e tente novamente.',
 ];

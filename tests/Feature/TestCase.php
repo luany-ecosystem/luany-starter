@@ -79,7 +79,7 @@ abstract class TestCase extends BaseTestCase
         return $this->send(new Request('POST', $uri, [], $body, [], [], ['REMOTE_ADDR' => '127.0.0.1']));
     }
 
-    private function send(Request $request): Response
+    protected function send(Request $request): Response
     {
         $this->session->nextRequest();
         $app = $this->boot();

@@ -1,6 +1,6 @@
-@extends('layouts.main')
+@estende('layouts.main')
 
-@section('title', 'Page not found')
+@secao('title', $titulo)
 
 @style
 .error-page {
@@ -16,12 +16,12 @@
 .error-page p { max-width: 42ch; color: var(--muted); margin-bottom: .5rem; }
 @endstyle
 
-@section('content')
+@secao('content')
 <main class="error-page">
     <img src="{{ asset('images/luany-mark-256.webp') }}" alt="" width="88" height="88">
-    <p class="code">404</p>
-    <h1>Page not found</h1>
-    <p>The page you are looking for does not exist or has moved.</p>
-    <a class="btn btn-primary" href="{{ url('/') }}">Back to home</a>
+    <p class="code">{{ $codigo }}</p>
+    <h1>{{ $titulo }}</h1>
+    <p>{{ $texto }}</p>
+    <a class="btn btn-primary" href="{{ url('/') }}">{{ traduzir('erro.voltar') }}</a>
 </main>
-@endsection
+@fimsecao
