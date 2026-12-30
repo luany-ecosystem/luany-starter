@@ -9,7 +9,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
-- Every error page has the look of the application and is in the visitor's language: 403, 419 (expired form) and 429 (too many requests) were a line of English text. `views/errors/erro.lte` replaces `404.lte` and `500.lte`, whose texts were in English; the texts are in `lang/` (`erro.*`).
+- Every error page has the look of the application and is in its language (`APP_LOCALE`, or the visitor's with `LocaleMiddleware`): 403, 419 (expired form) and 429 (too many requests) were a line of English text. `views/errors/erro.lte` replaces `404.lte` and `500.lte`, whose texts were in English; the texts are in `lang/` (`erro.*`). A text written by the application is kept.
 
 ### Changed
 - Requires luany/pt 1.4: Portuguese names for the rest of the framework, and addresses such as `/livros/criar`.
