@@ -31,6 +31,11 @@ if ($usesSqlite) {
     echo "  \033[32m✓\033[0m  Base SQLite pronta (mude DB_CONNECTION no .env para MySQL / PostgreSQL)\n";
 }
 
+// O `luany novo` mostra o seu próprio resumo.
+if (getenv('LUANY_CLI')) {
+    exit(0);
+}
+
 echo "\n  A seguir:\n";
-echo "    luany migrar      criar as tabelas (luany/cli 1.13+; em versões antigas: luany migrate)\n";
+echo "    luany migrar      criar as tabelas\n";
 echo "    luany dev         arrancar o servidor com live reload  →  http://localhost:8000\n\n";

@@ -4,27 +4,37 @@ namespace App\Exceptions;
 
 use Luany\Core\Http\Response;
 use Luany\Framework\Exceptions\Handler as BaseHandler;
+use Luany\Framework\Exceptions\HttpException;
 
+/**
+ * Os erros com o aspeto da aplicação: views/errors/erro.lte, com os textos
+ * de lang/ (erro.404.titulo, erro.404.texto…). Em desenvolvimento, os erros
+ * do servidor mostram a página de depuração do framework.
+ */
 class Handler extends BaseHandler
 {
-    /**
-     * Render errors with the application's views (views/errors/{status}.lte).
-     * In debug mode server errors show the framework's debug page instead.
-     */
     public function render(\Throwable $e): Response
     {
-        $status = $this->statusCodeFor($e);
+        $codigo = $this->statusCodeFor($e);
 
-        if ($status >= 500 && $this->debug) {
+        if ($codigo >= 500 && $this->debug) {
             return parent::render($e);
         }
 
-        $view = $status === 404 ? 'errors.404' : ($status >= 500 ? 'errors.500' : null);
+        return Response::make(self::pagina($codigo, $e instanceof HttpException ? $e->getMessage() : ''), $codigo)
+            ->withHeaders($this->headersFor($e));
+    }
 
-        if ($view === null) {
-            return parent::render($e);
-        }
+    /** @param string $mensagem a de abort(404, 'Produto esgotado'), que fica no lugar do texto geral */
+    public static function pagina(int $codigo, string $mensagem = ''): string
+    {
+        $chave = in_array($codigo, [403, 404, 419, 429], true) ? "erro.{$codigo}" : ($codigo >= 500 ? 'erro.500' : 'erro.outro');
+        $geral = in_array($mensagem, ['', (new HttpException($codigo))->getMessage(), 'This action is not allowed.', 'This link is not valid or has expired.'], true);
 
-        return Response::make(view($view), $status)->withHeaders($this->headersFor($e));
+        return vista('errors.erro', [
+            'codigo' => $codigo,
+            'titulo' => traduzir("{$chave}.titulo"),
+            'texto'  => $geral || $codigo >= 500 ? traduzir("{$chave}.texto") : $mensagem,
+        ]);
     }
 }

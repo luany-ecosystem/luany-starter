@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Utilizador;
+use Luany\Core\Http\Request;
+use Luany\Framework\Exceptions\HttpException;
 
 class ContaTest extends TestCase
 {
@@ -41,6 +43,41 @@ class ContaTest extends TestCase
         $this->assertSame(200, $painel->getStatusCode());
         $this->assertStringContainsString('Olá, Ana Gola', $painel->getBody());
         $this->assertMatchesRegularExpression('/\d{1,2} de [a-zç]+ de \d{4}/u', $painel->getBody(), 'data() in Portuguese');
+    }
+
+    public function test_error_pages_are_in_portuguese_and_look_like_the_application(): void
+    {
+        $response = $this->get('/nao-existe');
+        $this->assertSame(404, $response->getStatusCode());
+        $this->assertStringContainsString('<h1>Página não encontrada</h1>', $response->getBody());
+        $this->assertStringContainsString('Voltar ao início', $response->getBody());
+
+        // The answer of a middleware: a form without its token.
+        $response = $this->send(new Request('POST', '/entrar', body: ['email' => 'x']));
+        $this->assertSame(419, $response->getStatusCode());
+        $this->assertStringContainsString('<h1>Esta página expirou</h1>', $response->getBody());
+        $response = $this->send(new Request('POST', '/entrar', body: ['email' => 'x'], headers: ['Accept' => 'application/json']));
+        $this->assertSame('{"message":"CSRF token mismatch."}', $response->getBody());
+
+        for ($i = 0; $i < 6; $i++) {
+            $response = $this->post('/entrar', ['email' => 'a@b.ao', 'password' => 'x']);
+        }
+        $this->assertSame(429, $response->getStatusCode());
+        $this->assertStringContainsString('<h1>Demasiados pedidos</h1>', $response->getBody());
+        $this->assertArrayHasKey('Retry-After', $response->getHeaders());
+        $this->assertStringStartsWith('text/html', $response->getHeaders()['Content-Type']);
+    }
+
+    public function test_error_page_of_abort_and_of_the_server(): void
+    {
+        $this->get('/');
+        $handler = new \App\Exceptions\Handler(false);
+        $this->assertStringContainsString('<p>Produto &lt;esgotado&gt;</p>', $handler->render(new HttpException(404, 'Produto <esgotado>'))->getBody());
+        $page = $handler->render(new \RuntimeException('segredo'))->getBody();
+        $this->assertStringContainsString('<h1>Algo correu mal</h1>', $page);
+        $this->assertStringNotContainsString('segredo', $page);
+        $page = $handler->render(new HttpException(503, 'base de dados x'))->getBody();
+        $this->assertStringNotContainsString('base de dados x', $page);
     }
 
     public function test_tampered_verification_link_is_rejected(): void

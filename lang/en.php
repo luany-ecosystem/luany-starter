@@ -65,4 +65,18 @@ return [
     'email.redefinir.texto'     => 'We received a request to reset the password of your account at :app:',
     'email.redefinir.botao'     => 'Choose a new password',
     'email.redefinir.rodape'    => 'The link is valid for 60 minutes and can be used once. If you did not ask for it, ignore this message: your current password still works.',
+
+    'erro.voltar'               => 'Back to home',
+    'erro.403.titulo'           => 'No access',
+    'erro.403.texto'            => 'You may not see this page, or the link is no longer valid.',
+    'erro.404.titulo'           => 'Page not found',
+    'erro.404.texto'            => 'The page you are looking for does not exist or has moved.',
+    'erro.419.titulo'           => 'This page has expired',
+    'erro.419.texto'            => 'Go back, refresh the page and send the form again.',
+    'erro.429.titulo'           => 'Too many requests',
+    'erro.429.texto'            => 'Wait a moment and try again.',
+    'erro.500.titulo'           => 'Something went wrong',
+    'erro.500.texto'            => 'The error was logged. Please try again in a moment.',
+    'erro.outro.titulo'         => 'The request could not be completed',
+    'erro.outro.texto'          => 'Go back and try again.',
 ];
