@@ -1,0 +1,35 @@
+@extends('layouts.main')
+
+@section('title', 'Dashboard')
+
+@style
+.dashboard { max-width: 720px; margin: 0 auto; padding: 3rem 1.5rem; }
+.dashboard-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+.dashboard h1 { font-size: 2rem; }
+.dashboard-card { padding: 1.6rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+.dashboard dl { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.4rem; }
+.dashboard dt { color: var(--muted); }
+@endstyle
+
+@section('content')
+<main class="dashboard">
+    <div class="dashboard-top">
+        <h1>Hello, {{ $user->name }}</h1>
+        <form method="POST" action="/logout">
+            @csrf
+            <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+    </div>
+
+    <div class="dashboard-card">
+        <dl>
+            <dt>Email</dt>
+            <dd>{{ $user->email }}</dd>
+            <dt>Account created</dt>
+            <dd>{{ format_date($user->created_at, 'long') }}</dd>
+            <dt>Email confirmed</dt>
+            <dd>{{ format_date($user->email_verified_at, 'datetime') }}</dd>
+        </dl>
+    </div>
+</main>
+@endsection

@@ -1,97 +1,83 @@
 # Luany Starter
 
-Ponto de partida para aplicações [Luany](https://docs.luany.dev) **em português**, com contas prontas a usar:
+A [Luany](https://docs.luany.dev) application with accounts that work from the first minute:
 
-- registo, entrada e saída;
-- recuperação de palavra-passe por email;
-- verificação do email;
-- painel só para contas com o email confirmado;
-- mensagens de validação e datas em português (`pt_AO`, com `pt` e `en` de recurso).
+- registration, log in and log out;
+- password reset by email;
+- email confirmation;
+- a dashboard for confirmed accounts;
+- limits on every account form, and tests for all of it.
 
-O código também é em português: o modelo `Utilizador` (`luany/pt`), controladores com `vista()`, `validar()` e `redirecionar()`, migrações com `Esquema`/`Tabela`, rotas com `Rota` e vistas com as diretivas `@estende`, `@secao`, `@se`…
+It is the [skeleton](https://github.com/luany-ecosystem/luany) plus the code of the accounts, in your project, for you to change.
 
-## Requisitos
+## Create a project
 
-- PHP 8.2+ com `pdo_sqlite` (ou `pdo_mysql` / `pdo_pgsql`) e `mbstring`
-- Composer
-- [Luany CLI](https://github.com/luany-ecosystem/luany-cli) 1.13 ou mais recente, para os comandos em português (`luany migrar`…). Já instalada? Atualize com `luany self-update`.
-- Node.js — só para o live reload (`luany dev`)
-
-## Criar um projeto
+You need PHP 8.2+ (`pdo_sqlite`, `pdo_mysql` or `pdo_pgsql`, and `mbstring`), Composer and the [Luany CLI](https://github.com/luany-ecosystem/luany-cli) 2.0. Node.js is only for live reload.
 
 ```bash
-composer global require luany/cli    # ou: luany self-update
-composer create-project luany/starter minha-app
-cd minha-app
-luany migrar
+composer global require luany/cli
+luany new my-app --starter
+cd my-app
 luany dev          # http://localhost:8000
 ```
 
-Em desenvolvimento, os emails (verificação, recuperação de palavra-passe) vão para o log em `storage/logs`, de onde se copiam os links. Para enviar a sério, configure o SMTP no `.env`:
+In development, emails go to the log in `storage/logs`: copy the links from there. To send them for real, configure SMTP in `.env`:
 
 ```dotenv
 MAIL_MAILER=smtp
-MAIL_FROM_ADDRESS=ola@exemplo.ao
-MAIL_HOST=smtp.exemplo.ao
+MAIL_FROM_ADDRESS=hello@example.com
+MAIL_HOST=smtp.example.com
 MAIL_PORT=587
 MAIL_USERNAME=...
 MAIL_PASSWORD=...
 ```
 
-## O que está onde
+## What is where
 
 ```
-app/Controllers/Auth/      SessaoControlador, RegistoControlador, PalavraPasseControlador,
-                           VerificacaoEmailControlador
-app/Controllers/           InicioControlador, PainelControlador
-app/Models/Utilizador.php  a conta (tabela utilizadores)
-app/Http/Middleware/       LimitarTentativas — limite por IP e por rota (config/auth.php → throttle)
-config/auth.php            modelo, caminhos (/entrar, /painel, /email/verificar…) e limite de tentativas
-lang/                      todos os textos: pt.php (pt_AO, pt_PT, pt_BR leem-no) e en.php
-database/migrations/       utilizadores, password_reset_tokens
-routes/http.php            todas as rotas
-views/auth/                entrar, registo, recuperar, redefinir, verificar-aviso
-views/emails/              verificar-email, redefinir-palavra-passe
-views/pages/               inicio, painel
-tests/Feature/ContaTest    os fluxos completos
+app/Controllers/Auth/     SessionController, RegisterController, PasswordController,
+                          EmailVerificationController
+app/Middleware/           ThrottleForms: the limit of the account forms
+app/Models/User.php       the account
+config/auth.php           model, addresses and limit
+database/migrations/      users, password_reset_tokens
+routes/http.php           every route
+views/auth/               login, register, forgot-password, reset-password, verify-email
+views/emails/             verify-email, reset-password
+tests/Feature/            AccountTest: the complete flows; WorkerModeTest: nothing of one
+                          visitor reaches the next
 ```
 
-| Rota | Para quê |
+| Route | |
 |---|---|
-| `GET/POST /registo` | criar conta (inicia sessão e envia a verificação) |
-| `GET/POST /entrar`, `POST /sair` | entrar e sair |
-| `GET/POST /recuperar-palavra-passe` | pedir o link (a resposta é igual exista ou não a conta) |
-| `GET/POST /redefinir-palavra-passe` | nova palavra-passe com o token do email |
-| `GET /email/verificar` | link assinado do email (expira numa hora) |
-| `GET /email/verificar-aviso`, `POST /email/reenviar` | aviso e reenvio |
-| `GET /painel` | só com sessão e email confirmado |
+| `GET/POST /register` | Creates the account, logs in and sends the confirmation email |
+| `GET/POST /login`, `POST /logout` | |
+| `GET/POST /forgot-password` | Asks for the link. The answer is the same whether the account exists or not |
+| `GET/POST /reset-password` | A new password, with the token of the email |
+| `GET /email/verify` | The signed link of the email, valid for one hour |
+| `GET /email/verify-notice`, `POST /email/resend` | The notice, and another link |
+| `GET /dashboard` | Only logged in and with the email confirmed |
 
-As colunas `password` e `email_verified_at` mantêm o nome inglês porque é assim que o luany/framework as lê.
+## Security
 
-## Textos
+Passwords use Argon2id (or bcrypt). The session gets a new id at log in. Reset tokens are stored as a hash, work once and last 60 minutes. Confirmation links are signed with `APP_KEY` and belong to the current email, so changing `APP_KEY` invalidates the ones already sent.
 
-Títulos, botões, mensagens e emails estão em `lang/pt.php` e `lang/en.php`, nunca dentro das vistas: as vistas usam `traduzir('conta.entrar')`. O `pt_AO` lê o `pt.php`; ponha em `lang/pt_AO.php` (ou `pt_BR.php`) só o que mudar.
+Each account form accepts 5 requests a minute by IP address. If many users share one address (offices, universities), raise `AUTH_THROTTLE_MAX` in `.env`. Behind a load balancer or CDN, set `TRUSTED_PROXIES`, so the limit counts the visitor's address.
 
-## Segurança incluída
-
-Palavras-passe com Argon2id (ou bcrypt), sessão regenerada no login, tokens de recuperação guardados só como hash, de uso único e com validade de 60 minutos, links de verificação assinados com a `APP_KEY` e ligados ao email atual, limites de tentativas, CSRF em todos os formulários.
-
-O limite por omissão é de 5 pedidos por minuto, por IP e por rota. Se muitos utilizadores saem pelo mesmo IP (escritórios, universidades), suba-o com `AUTH_THROTTLE_MAX` no `.env`. Atrás de um balanceador ou CDN, defina `TRUSTED_PROXIES` no `.env` para os limites contarem o IP real.
-
-Rodar a `APP_KEY` invalida os links de verificação já enviados.
-
-## Testes
+## Tests
 
 ```bash
 composer test
 ```
 
-## Documentação
+## Documentation
 
-- [Autenticação](https://docs.luany.dev/pt/docs/authentication)
-- [Email](https://docs.luany.dev/pt/docs/mail)
-- [Programar em português](https://docs.luany.dev/pt/docs/portuguese)
+[Authentication](https://docs.luany.dev/en/docs/authentication) · [Mail](https://docs.luany.dev/en/docs/mail) · [Testing](https://docs.luany.dev/en/docs/testing)
 
-## Licença
+## Upgrading
+
+Version 1.x is written in Portuguese, with [`luany/pt`](https://github.com/luany-ecosystem/luany-pt). It stays on 1.x of every package and gets fixes only.
+
+## License
 
 MIT

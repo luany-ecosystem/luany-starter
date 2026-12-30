@@ -1,9 +1,9 @@
-@estende('layouts.main')
+@extends('layouts.main')
 
-{{-- Página inicial. O CSS e o JS vivem aqui: apague este ficheiro e não fica nada para trás. --}}
+{{-- Welcome page. Its CSS and JS live here: delete this file and nothing is left behind. --}}
 
 @php($framework = class_exists(\Composer\InstalledVersions::class) ? ltrim((string) \Composer\InstalledVersions::getPrettyVersion('luany/framework'), 'v') : '')
-@php($docs = 'https://docs.luany.dev/pt/docs/')
+@php($docs = 'https://docs.luany.dev/' . (str_starts_with(locale(), 'pt') ? 'pt' : 'en') . '/docs/')
 
 @style
 .welcome {
@@ -30,7 +30,7 @@
 .welcome h1 { font-size: clamp(2.8rem, 1.6rem + 5vw, 5.6rem); letter-spacing: -.05em; line-height: .98; margin-bottom: 1.5rem; }
 .welcome h1 .accent { background: var(--gradient-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .welcome .lead { max-width: 36ch; font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); color: rgba(255, 255, 255, .72); margin-bottom: 2.5rem; }
-.welcome .lead code { background: rgba(255, 255, 255, .08); color: #FDB37A; }
+.welcome p code { background: rgba(255, 255, 255, .08); color: #FDB37A; }
 
 .welcome-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
 .welcome-step {
@@ -58,61 +58,61 @@
 @media (max-width: 860px) { .welcome-steps { grid-template-columns: 1fr; } }
 @endstyle
 
-@secao('content')
+@section('content')
 <main class="welcome">
     <canvas data-welcome-wave aria-hidden="true"></canvas>
 
     <header class="container welcome-top">
         <img src="{{ asset('images/luany-mark-64.webp') }}" alt="" width="36" height="36">
         <strong>{{ config('app.name') }}</strong>
-        @se($framework !== '')<span class="chip">Luany {{ $framework }}</span>@fimse
+        @if($framework !== '')<span class="chip">Luany {{ $framework }}</span>@endif
     </header>
 
     <section class="container welcome-body">
-        <h1>{{ traduzir('inicio.titulo') }}<br><span class="accent">{{ traduzir('inicio.titulo_destaque') }}</span></h1>
-        <p class="lead">{!! traduzir('inicio.lead', ['ficheiro' => '<code>views/pages/inicio.lte</code>']) !!}</p>
+        <h1>Your application<br><span class="accent">has accounts.</span></h1>
+        <p class="lead">Registration, log in, password reset and email confirmation work. Edit <code>views/pages/home.lte</code> to change this page.</p>
 
         <div class="welcome-steps">
             <a class="welcome-step" href="{{ $docs }}authentication" target="_blank" rel="noopener">
                 <span>01</span>
-                <h2>{{ traduzir('inicio.passo1.titulo') }}</h2>
-                <p>{!! traduzir('inicio.passo1.texto', ['controladores' => '<code>app/Controllers/Auth/</code>', 'vistas' => '<code>views/auth/</code>']) !!}</p>
+                <h2>Accounts</h2>
+                <p>Controllers in <code>app/Controllers/Auth/</code>, views in <code>views/auth/</code>.</p>
                 <code>routes/http.php</code>
             </a>
             <a class="welcome-step" href="{{ $docs }}mail" target="_blank" rel="noopener">
                 <span>02</span>
-                <h2>{{ traduzir('inicio.passo2.titulo') }}</h2>
-                <p>{{ traduzir('inicio.passo2.texto') }}</p>
+                <h2>Email</h2>
+                <p>In development emails go to the log. To send them for real, configure SMTP.</p>
                 <code>MAIL_MAILER=smtp</code>
             </a>
-            <a class="welcome-step" href="{{ $docs }}portuguese" target="_blank" rel="noopener">
+            <a class="welcome-step" href="{{ $docs }}make-feature" target="_blank" rel="noopener">
                 <span>03</span>
-                <h2>{{ traduzir('inicio.passo3.titulo') }}</h2>
-                <p>{{ traduzir('inicio.passo3.texto') }}</p>
-                <code>luany criar:funcionalidade Produto nome:texto</code>
+                <h2>Scaffold a feature</h2>
+                <p>Model, migration, validated controller, views and routes in one command.</p>
+                <code>luany make:feature Post title:string body:text</code>
             </a>
         </div>
 
         <div class="welcome-actions">
-            @autenticado
-                <a class="btn btn-primary" href="/painel">{{ traduzir('inicio.ir_painel') }}</a>
-            @senao
-                <a class="btn btn-primary" href="/registo">{{ traduzir('inicio.criar_conta') }}</a>
-                <a class="btn btn-secondary" href="/entrar">{{ traduzir('conta.entrar') }}</a>
-            @fimautenticado
+            @auth
+                <a class="btn btn-primary" href="/dashboard">Go to the dashboard →</a>
+            @else
+                <a class="btn btn-primary" href="/register">Create account →</a>
+                <a class="btn btn-secondary" href="/login">Log in</a>
+            @endauth
         </div>
     </section>
 
     <footer class="container welcome-foot">
         <span>PHP <b>{{ PHP_VERSION }}</b></span>
-        @se($framework !== '')<span>luany/framework <b>{{ $framework }}</b></span>@fimse
+        @if($framework !== '')<span>luany/framework <b>{{ $framework }}</b></span>@endif
         <span>APP_ENV <b>{{ env('APP_ENV', 'production') }}</b></span>
     </footer>
 </main>
-@fimsecao
+@endsection
 
 @script
-// Ondas da marca: linhas finas nas cores do crescente Luany. Um só quadro com movimento reduzido.
+// Brand waves: thin lines in the colours of the Luany crescent. One static frame with reduced motion.
 (function () {
     var canvas = document.querySelector('[data-welcome-wave]');
     if (!canvas || !canvas.getContext) return;

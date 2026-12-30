@@ -1,53 +1,53 @@
 <!-- luany:begin -->
-# Projeto Luany — notas para assistentes de código
+# Luany project — notes for coding assistants
 
-Esta é uma aplicação PHP **Luany** (não é Laravel nem Symfony). O Luany tem APIs próprias: não use Eloquent, Blade, Artisan nem facades do Laravel. Em caso de dúvida, leia o código em `vendor/luany/` ou a documentação: https://github.com/luany-ecosystem/docs
+This is a **Luany** PHP application (not Laravel or Symfony). Luany has its own APIs: do not use Eloquent, Blade, Artisan or Laravel facades. When unsure, read the code in `vendor/luany/` or the docs: https://github.com/luany-ecosystem/docs
 
-## Projeto
+## Project
 
-- Pacotes: `luany/database` ^1.16, `luany/framework` ^1.22, `luany/lte` ^1.5, `luany/pt` ^1.4
-- Base de dados: `sqlite` (DB_CONNECTION)
-- Língua do código e das vistas: **português** (`LUANY_SYNTAX=pt`) — PHP com o `luany/pt`
+- Packages: `luany/database` ^2.0, `luany/framework` ^2.0
+- Database: `sqlite` (DB_CONNECTION)
 
-## Estrutura
+## Structure
 
-| Pasta | Conteúdo |
+| Path | Contents |
 |---|---|
-| `app/Controllers/` | Controladores (`App\Controllers`), que estendem `App\Controllers\Controller` |
-| `app/Models/` | Modelos |
-| `app/Http/Middleware/` | Middleware |
-| `routes/*.php` | Rotas (`routes/http.php` primeiro, depois os outros por ordem alfabética) |
-| `views/` | Templates LTE (`.lte`): `pages.inicio` → `views/pages/inicio.lte` |
-| `database/migrations/`, `database/seeders/` | Migrações e seeders |
-| `config/*.php` | Configuração, lida com `config('ficheiro.chave')` |
-| `tests/` | Testes PHPUnit |
+| `app/Controllers/` | Controllers (`App\Controllers`), extending `App\Controllers\Controller` |
+| `app/Models/` | Models |
+| `app/Middleware/` | Middleware (`App\Middleware`): on a route with `->middleware(...)`, or on every request in `bootstrap/app.php` |
+| `bootstrap/app.php` | The application: providers and global middleware |
+| `routes/*.php` | Routes (`routes/http.php` first, then the others alphabetically) |
+| `views/` | LTE templates (`.lte`): `pages.home` → `views/pages/home.lte`; error pages: `views/errors/{status}.lte` |
+| `database/migrations/`, `database/seeders/` | Migrations and seeders |
+| `config/*.php` | Configuration, read with `config('file.key')` |
+| `tests/` | PHPUnit tests |
 
-## Convenções
+## Conventions
 
-- Escreva o PHP com a API portuguesa do `luany/pt` (os nomes ingleses também funcionam, mas mantenha um estilo por ficheiro):
-  - Rotas: `use Luany\Pt\Rota;` — `Rota::get('/produtos', [ProdutoControlador::class, 'index'])->nome('produtos.index');`
-  - Controladores: `ProdutoControlador`; helpers `vista()`, `redirecionar()`, `validar()`, `sessao()`, `abortar()`, `traduzir()`.
-  - Modelos estendem `Luany\Pt\Modelo`: `protected string $tabela = 'produtos';`, `protected array $preenchiveis = [...]`; `Produto::encontrar($id)`, `Produto::criar([...])`, `->guardar()`, `Produto::consulta()->onde('preco', '<', 10)->obter()`.
-  - Migrações: `Esquema::para($pdo)->criar('produtos', function (Tabela $t) { $t->id(); $t->texto('nome'); $t->marcasTempo(); });`
-- Vistas: LTE com diretivas em português — `@se`/`@senao`/`@fimse`, `@paracada`/`@fimparacada`, `@estende`, `@secao`/`@fimsecao`, `@incluir`. Não as misture com diretivas inglesas no mesmo ficheiro.
-- Formulários: todo o formulário POST/PUT/PATCH/DELETE precisa de `@csrf` (campo `_token`; AJAX: cabeçalho `X-CSRF-TOKEN`, com o token num `<meta>` posto na stack `head` dessa página, nunca no layout: `csrf_token()` abre uma sessão).
-- Regras de validação podem ser escritas em português: `obrigatorio|texto|max:150`.
-- Quem pode fazer o quê: `autorizar('atualizar', $produto)` (403) e `pode('atualizar', $produto)` perguntam a `App\Policies\ProdutoPolicy::atualizar($utilizador, $produto)`. Verifique no controlador, não só na vista.
-- Uploads: `$caminho = armazenamento('public')->guardarEnviado('avatares', $dados['avatar'])` depois de validar; `armazenamento('public')->url($caminho)`. `armazenamento()` é privado: envie com `armazenamento()->descarregar($caminho)`. Nunca use `move_uploaded_file()` nem o nome dado pelo visitante.
-- Trabalho demorado: uma classe em `app/Jobs/` que estende `Luany\Pt\Tarefa`, com `executar()`, e `despachar(new EnviarFatura($fatura))`. Pode correr duas vezes. Tarefas a horas certas ficam em `bootstrap/schedule.php`: `agenda()->tarefa(new EnviarRelatorio())->diariamente('08:00');`.
-- Email: `correio($email)->assunto('…')->enviar('emails.fatura', [...])`. Quem iniciou sessão: `autenticacao()->utilizador()`. Cache: `lembrar('chave', 600, fn () => …)`. Clientes de API: `chavesApi()` e o middleware `AuthenticateToken`.
+- Routes: `use Luany\Core\Routing\Route;` — `Route::get('/posts', [PostController::class, 'index']);`, `Route::resource('posts', PostController::class);`
+- Controllers return `view('pages.posts.index', [...])`, `redirect('/posts')`, a string, or an array (JSON).
+- Validation: `$data = validate($request->body(), ['title' => 'required|string|max:255']);` — returns only the validated fields; on failure it redirects back with errors.
+- Models extend `Luany\Database\Model` and **always set** `protected string $table` (it is not inferred) and `protected array $fillable`.
+- Queries: `Post::find($id) ?? abort(404)` (a missing model is not a 404 by itself). `Post::where('active', 1)->orderBy('title')->get()`, `Post::firstWhere('slug', $slug)`; conditions in SQL: `Post::whereRaw('LOWER(title) = ?', [$title])`. Never interpolate input into SQL.
+- Views: LTE — `{{ $x }}` (escaped), `{!! $html !!}` (raw, trusted only), `@if`/`@foreach`, `@extends('layouts.main')`, `@section`/`@endsection`, `@include`.
+- Forms: every POST/PUT/PATCH/DELETE form needs `@csrf` (field `_token`; AJAX: header `X-CSRF-TOKEN`, with the token in a `<meta>` pushed to the `head` stack of that page, never in the layout: `csrf_token()` opens a session).
+- Validation rules use names like `required|string|email|max:255`.
+- Who may do what: `authorize('update', $post)` (403) and `can('update', $post)` ask `App\Policies\PostPolicy::update($user, $post)`. Check it in the controller, not only in the view.
+- Uploads: `$path = storage('public')->putUpload('avatars', $data['avatar'])` after validating; `storage('public')->url($path)`. `storage()` is private: send with `storage()->download($path)`. Never use `move_uploaded_file()` or the name the visitor gave.
+- Slow work: a class in `app/Jobs/` that extends `Luany\Framework\Queue\Job`, then `dispatch(new SendInvoice($invoice))`. It may run twice. Tasks at set times go in `bootstrap/schedule.php`.
+- Cache: `cache()->remember('key', 600, fn () => …)`. API clients: `apiTokens()` and the `AuthenticateToken` middleware.
 
-## Comandos
+## Commands
 
-- Gere código com a CLI e veja primeiro o plano: `luany criar:controlador Produto --dry-run`, depois sem `--dry-run`. Também `criar:modelo`, `criar:migracao`, `criar:funcionalidade Produto nome:texto preco:decimal` (modelo + migração + controlador + vistas + rotas).
-- Verificar: `luany vista:verificar` (erros nos templates), `luany rota:listar`, `luany migrar:estado`, `vendor/bin/phpunit`.
-- Saída para máquinas: junte `--json` à maioria dos comandos.
+- Generate code with the CLI, and preview first: `luany make:controller Post --dry-run`, then without `--dry-run`. Also `make:model`, `make:migration`, `make:feature Post title:string body:text` (model + migration + controller + views + routes).
+- Check: `luany view:check` (template errors), `luany route:list`, `luany migrate:status`, `vendor/bin/phpunit`.
+- Machine-readable output: add `--json` to most commands.
 
-## Nunca
+## Never
 
-- Ler, mostrar ou copiar valores do `.env` / `.env.*` (segredos). Use o `.env.example` para saber os nomes das variáveis.
-- Correr `luany migrar:recriar` ou `migrar:reverter` sem perguntar: apagam dados.
-- Editar `vendor/` ou `storage/cache/`, ou pôr ficheiros `.php` em `views/`.
+- Read, print or copy `.env` / `.env.*` values (secrets). Use `.env.example` to learn the variable names.
+- Run `luany migrate:fresh` or `migrate:rollback` without asking: they delete data.
+- Edit `vendor/` or `storage/cache/`, or put `.php` files in `views/`.
 
-_Gerado pelo `luany ia:contexto` — a parte entre os marcadores luany é reescrita por esse comando; escreva as suas notas fora dela._
+_Generated by `luany ai:context` — the part between the luany markers is rewritten by that command; write your own notes outside it._
 <!-- luany:end -->

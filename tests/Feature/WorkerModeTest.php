@@ -25,9 +25,7 @@ class WorkerModeTest extends BaseTestCase
 
     protected function setUp(): void
     {
-        foreach (glob(dirname(__DIR__, 2) . '/storage/rate-limits/*') ?: [] as $file) {
-            @unlink($file);
-        }
+        $this->forgetAttempts();
         $this->database = sys_get_temp_dir() . '/luany-starter-worker-' . bin2hex(random_bytes(4)) . '.sqlite';
         touch($this->database);
         putenv('DB_NAME=' . $this->database);
@@ -38,6 +36,14 @@ class WorkerModeTest extends BaseTestCase
     protected function tearDown(): void
     {
         @unlink($this->database);
+        $this->forgetAttempts();
+    }
+
+    private function forgetAttempts(): void
+    {
+        foreach (glob(dirname(__DIR__, 2) . '/storage/rate-limits/*') ?: [] as $file) {
+            @unlink($file);
+        }
     }
 
     private function app(): Application
@@ -46,8 +52,8 @@ class WorkerModeTest extends BaseTestCase
         $app->make(\Luany\Framework\Http\Kernel::class)->boot();
         (new MigrationRunner($app->make('db'), dirname(__DIR__, 2) . '/database/migrations'))->run();
 
-        foreach ([['Ana Gola', 'ana@exemplo.ao'], ['Bruno Lima', 'bruno@exemplo.ao']] as [$nome, $email]) {
-            $user = \App\Models\Utilizador::criar(['nome' => $nome, 'email' => $email, 'password' => app('hash')->make('segredo123')]);
+        foreach ([['Ana Gola', 'ana@example.com'], ['Bruno Lima', 'bruno@example.com']] as [$name, $email]) {
+            $user = \App\Models\User::create(['name' => $name, 'email' => $email, 'password' => app('hash')->make('secret-123')]);
             $user->forceFill(['email_verified_at' => date('Y-m-d H:i:s')])->save();
         }
 
@@ -59,26 +65,26 @@ class WorkerModeTest extends BaseTestCase
     public function test_account_flows_leak_nothing_between_visitors(): void
     {
         $this->assertNoStateLeaks($this->app(), function (int $round): array {
-            [$nome, $email] = $round === 1 ? ['Ana Gola', 'ana@exemplo.ao'] : ['Bruno Lima', 'bruno@exemplo.ao'];
+            [$name, $email] = $round === 1 ? ['Ana Gola', 'ana@example.com'] : ['Bruno Lima', 'bruno@example.com'];
             $server = ['REMOTE_ADDR' => '127.0.0.1'];
 
             return [
-                Visit::as('member', new Request('GET', '/entrar', server: $server)),
-                Visit::as('member', fn () => new Request('POST', '/entrar', body: ['_token' => csrf_token(), 'email' => $email, 'password' => 'segredo123'], server: $server),
-                    fn (Response $r) => $this->assertSame('/painel', $r->getHeaders()['Location'] ?? null, $r->getBody())),
-                Visit::as('member', new Request('GET', '/painel', server: $server),
-                    fn (Response $r) => $this->assertStringContainsString($nome, $r->getBody())),
+                Visit::as('member', new Request('GET', '/login', server: $server)),
+                Visit::as('member', fn () => new Request('POST', '/login', body: ['_token' => csrf_token(), 'email' => $email, 'password' => 'secret-123'], server: $server),
+                    fn (Response $r) => $this->assertSame('/dashboard', $r->getHeaders()['Location'] ?? null, $r->getBody())),
+                Visit::as('member', new Request('GET', '/dashboard', server: $server),
+                    fn (Response $r) => $this->assertStringContainsString($name, $r->getBody())),
                 // Someone else, right after, on the same worker.
-                Visit::as('guest', new Request('GET', '/painel', server: $server),
-                    fn (Response $r) => $this->assertSame('/entrar', $r->getHeaders()['Location'] ?? null, 'a guest is sent to the login page')),
+                Visit::as('guest', new Request('GET', '/dashboard', server: $server),
+                    fn (Response $r) => $this->assertSame('/login', $r->getHeaders()['Location'] ?? null, 'a guest is sent to the login page')),
                 Visit::as('guest', new Request('GET', '/', server: $server),
-                    fn (Response $r) => $this->assertStringNotContainsString($nome, $r->getBody())),
+                    fn (Response $r) => $this->assertStringNotContainsString($name, $r->getBody())),
                 // The member is still logged in; logging out ends it.
-                Visit::as('member', new Request('GET', '/painel', server: $server),
-                    fn (Response $r) => $this->assertStringContainsString($nome, $r->getBody())),
-                Visit::as('member', fn () => new Request('POST', '/sair', body: ['_token' => csrf_token()], server: $server)),
-                Visit::as('member', new Request('GET', '/painel', server: $server),
-                    fn (Response $r) => $this->assertSame('/entrar', $r->getHeaders()['Location'] ?? null)),
+                Visit::as('member', new Request('GET', '/dashboard', server: $server),
+                    fn (Response $r) => $this->assertStringContainsString($name, $r->getBody())),
+                Visit::as('member', fn () => new Request('POST', '/logout', body: ['_token' => csrf_token()], server: $server)),
+                Visit::as('member', new Request('GET', '/dashboard', server: $server),
+                    fn (Response $r) => $this->assertSame('/login', $r->getHeaders()['Location'] ?? null)),
             ];
         });
     }

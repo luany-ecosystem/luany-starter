@@ -1,0 +1,11 @@
+{{-- A form field with its validation errors: @include('components.field', ['name' => 'email', 'label' => 'Email', 'type' => 'email']) --}}
+@php($messages = session('errors', [])[$name] ?? [])
+<div class="field {{ $messages ? 'has-error' : '' }}">
+    <label for="{{ $name }}">{{ $label }}</label>
+    <input id="{{ $name }}" name="{{ $name }}" type="{{ $type ?? 'text' }}"
+           value="{{ ($type ?? 'text') === 'password' ? '' : ($value ?? old($name, '')) }}"
+           autocomplete="{{ $autocomplete ?? 'on' }}" @if($required ?? true) required @endif>
+    @foreach($messages as $message)
+        <span class="error">{{ $message }}</span>
+    @endforeach
+</div>

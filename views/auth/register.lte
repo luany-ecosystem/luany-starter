@@ -1,0 +1,21 @@
+@extends('layouts.account')
+
+@section('title', 'Create account')
+
+@section('card')
+    <h1>Create account</h1>
+    <p class="subtitle">It takes less than a minute.</p>
+
+    <form method="POST" action="/register">
+        @csrf
+        @include('components.field', ['name' => 'name', 'label' => 'Name', 'autocomplete' => 'name'])
+        @include('components.field', ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'autocomplete' => 'email'])
+        @include('components.field', ['name' => 'password', 'label' => 'Password (at least 8 characters)', 'type' => 'password', 'autocomplete' => 'new-password'])
+        @include('components.field', ['name' => 'password_confirmation', 'label' => 'Confirm the password', 'type' => 'password', 'autocomplete' => 'new-password'])
+        <button type="submit" class="btn btn-primary">Create account</button>
+    </form>
+
+    <div class="account-links">
+        <span>Already have an account? <a href="/login">Log in</a></span>
+    </div>
+@endsection

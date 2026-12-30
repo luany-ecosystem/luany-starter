@@ -2,9 +2,9 @@ name: Starter CI
 
 on:
   push:
-    branches: [main, next/v1]
+    branches: [main, 2.x]
   pull_request:
-    branches: [main]
+    branches: [main, 2.x]
 
 jobs:
   validate:
