@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [1.6.1] — 2026-12-30
 
 ### Changed
 - `AGENTS.md` tells coding assistants the Portuguese names of luany/pt 1.4: `autorizar`, `armazenamento`, `despachar`, `agenda`, `correio`, `autenticacao`, `lembrar`.
