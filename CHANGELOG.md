@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [1.6.0] — 2026-12-30
 
 ### Added
 - Every error page has the look of the application and is in its language (`APP_LOCALE`, or the visitor's with `LocaleMiddleware`): 403, 419 (expired form) and 429 (too many requests) were a line of English text. `views/errors/erro.lte` replaces `404.lte` and `500.lte`, whose texts were in English; the texts are in `lang/` (`erro.*`). A text written by the application is kept.
